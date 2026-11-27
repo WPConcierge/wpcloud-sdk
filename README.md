@@ -2,7 +2,7 @@
 
 A PHP SDK for the [WP Cloud](https://wp.cloud) (Automattic Atomic) API. Most endpoints in the [OpenAPI spec](https://wp.cloud/docs/api/openapi.json) are exposed as typed methods on tag resources, reached through a single facade.
 
-**Not covered** (checked against the spec on 2026-11-04): `test-status`, `site-apm`, the `migration/*` endpoints, the `site-edge-rules/*` endpoints and `edge-rule-catalog`, `get-available-generations` and `reset-cache-prefix`. Call these directly with `ApiClient` (`get`/`post`) until they get methods.
+**Not covered** (checked against the spec on 2026-11-27): `test-status`, `site-apm`, the `migration/*` endpoints, `get-available-generations` and `reset-cache-prefix`. Call these directly with `ApiClient` (`get`/`post`) until they get methods.
 
 This is the reusable client extracted from [`wpc-cloud`](https://github.com/WPConcierge/wpc-cloud) (the WPConcierge CLI), packaged for Composer.
 
@@ -118,12 +118,26 @@ Reach each [API tag](https://wp.cloud/docs/api/) through its accessor on `Atomic
 | `usage()` | Usage | `get` |
 | `webhooks()` | Webhooks | `failures` |
 
+## Beta
+
+Edge Rules is a WP Cloud closed beta. Its methods and parameters may change in a minor release. A client that is not enabled for the beta gets a 403 (`ForbiddenException`).
+
+| Accessor | Tag | Methods |
+|----------|-----|---------|
+| `edgeRules()` | [Edge Rules](https://wp.cloud/docs/api/tags/edge-rules.md) | `list`, `listForDomain`, `get`, `add`, `addForDomain`, `validate`, `bulk`, `bulkForDomain`, `update`, `delete`, `enable`, `disable`, `suspendAll`, `restoreAll`, `catalog` |
+
+The `rule_definition` and `operations` fields are passed as PHP arrays and sent as JSON strings inside the form body; `new stdClass()` sends an empty object `{}`. Responses are decoded into PHP arrays, so a definition read back from the API holds `[]` where the API sent `{}`. Re-sending it unchanged sends `[]`, so restore any empty object with `new stdClass()` before an `update()`.
+
+The `…ForDomain` methods call the `site-edge-rules/{site}/domains/{domain}/rules` paths. The path pins the domain: `listForDomain()` lists only that domain's rules, and `addForDomain()` and `bulkForDomain()` create domain-scoped rules on it.
+
+Edge Rules writes return `data.response_ticket`, not a `job_id`; poll it with `responseTickets()`. Rejections come back as exceptions, not as a 2xx with an error flag: `validate()` throws `BadRequestException` for an invalid definition, and `bulk()` throws `BadRequestException` when no operation is accepted and `ConflictException` (`quota_exceeded`) when the batch would exceed the rule quota. The per-item `results` of a rejected batch are in `ApiException::getData()`.
+
 ## Conventions
 
 - **Site addressing.** Three conventions appear across endpoints, mirrored in the method signatures: `{client}` (client-scoped), `{site}` (site ID *or* domain), and `{service}/{identifier}` (service + ID/domain).
-- **Async.** Mutating endpoints return a `job_id`; poll `jobs()->completion()` / `jobs()->status()`.
+- **Async.** Mutating endpoints return a `job_id`; poll `jobs()->completion()` / `jobs()->status()`. Edge Rules writes are the exception: they return a `response_ticket` (see [Beta](#beta)).
 - **Optional path segments.** Where the API has an optional trailing segment (`/verbose`, `/extra`, `/summarize`, an optional `{domain}`, etc.), it's a parameter with a sensible default rather than a separate method.
-- **Form encoding.** Request bodies are sent as `application/x-www-form-urlencoded` with PHP array notation for nested values — exactly what the API expects.
+- **Form encoding.** Request bodies are sent as `application/x-www-form-urlencoded` with PHP array notation for nested values — exactly what the API expects — except Edge Rules' `rule_definition` and `operations`, sent as JSON strings.
 
 ## Development
 

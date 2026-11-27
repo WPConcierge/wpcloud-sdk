@@ -11,6 +11,7 @@ use WPConcierge\WPCloud\Api\ClientMeta;
 use WPConcierge\WPCloud\Api\Cron;
 use WPConcierge\WPCloud\Api\CustomCertificates;
 use WPConcierge\WPCloud\Api\EdgeCache;
+use WPConcierge\WPCloud\Api\EdgeRules;
 use WPConcierge\WPCloud\Api\Email;
 use WPConcierge\WPCloud\Api\Jobs;
 use WPConcierge\WPCloud\Api\Logs;
@@ -38,6 +39,7 @@ class AtomicApiTest extends ApiTestCase
             'cron'               => ['cron', Cron::class],
             'customCertificates' => ['customCertificates', CustomCertificates::class],
             'edgeCache'          => ['edgeCache', EdgeCache::class],
+            'edgeRules'          => ['edgeRules', EdgeRules::class],
             'email'              => ['email', Email::class],
             'jobs'               => ['jobs', Jobs::class],
             'logs'               => ['logs', Logs::class],

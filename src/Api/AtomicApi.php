@@ -29,6 +29,8 @@ final class AtomicApi
 
     private ?EdgeCache $edgeCache = null;
 
+    private ?EdgeRules $edgeRules = null;
+
     private ?Email $email = null;
 
     private ?Domains $domains = null;
@@ -91,6 +93,16 @@ final class AtomicApi
     public function edgeCache(): EdgeCache
     {
         return $this->edgeCache ??= new EdgeCache($this->client);
+    }
+
+    /**
+     * Edge Rules is a WP Cloud closed beta: its methods and parameters may
+     * change in a minor release, and a client that is not enabled for the beta
+     * gets a 403 ({@see \WPConcierge\WPCloud\Exceptions\ForbiddenException}).
+     */
+    public function edgeRules(): EdgeRules
+    {
+        return $this->edgeRules ??= new EdgeRules($this->client);
     }
 
     public function email(): Email
