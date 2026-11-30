@@ -82,6 +82,8 @@ try {
 | 423 | `LockedException` |
 | 5xx | `ServerException` |
 
+A path argument that is exactly `.` or `..` throws `InvalidPathSegmentException` before any request is sent. It extends `\InvalidArgumentException`, not `ApiException`, because it is a caller error rather than a WP Cloud response. Encoding leaves both values unchanged, and the HTTP client would resolve them as dot segments and reach a different endpoint. Any other value, including `a..b` and `.well-known`, is URL-encoded and sent as before.
+
 ### Custom HTTP client / testing
 
 Inject your own `ApiClient` (e.g. with a mock transport) instead of using `create()`:

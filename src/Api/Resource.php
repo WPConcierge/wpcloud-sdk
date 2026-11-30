@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WPConcierge\WPCloud\Api;
 
+use WPConcierge\WPCloud\Exceptions\InvalidPathSegmentException;
 use WPConcierge\WPCloud\Http\ApiClient;
 
 use function array_map;
@@ -27,9 +28,20 @@ abstract class Resource
 
     /**
      * Build a request path from raw segments, URL-encoding each one.
+     *
+     * rawurlencode() leaves `.` and `..` unchanged and the HTTP client resolves
+     * them as dot segments, so a segment that is exactly either one is refused.
+     *
+     * @throws InvalidPathSegmentException
      */
     protected function path(string ...$segments): string
     {
+        foreach ($segments as $segment) {
+            if ($segment === '.' || $segment === '..') {
+                throw new InvalidPathSegmentException('A path segment may not be "." or "..".');
+            }
+        }
+
         return implode('/', array_map(rawurlencode(...), $segments));
     }
 
