@@ -1,6 +1,22 @@
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+
 parameters:
     tmpDir: /tmp/phpstan-wpcloud-sdk
     level: 8
+    phpVersion: 80300
     paths:
         - src
         - tests
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'eval()'
+                - 'exec()'
+                - 'system()'
+                - 'shell_exec()'
+                - 'passthru()'
+                - 'proc_open()'
+                - 'popen()'
+            message: 'runs a system command or arbitrary code; see the coding standard''s banned-functions list'

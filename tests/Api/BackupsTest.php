@@ -25,7 +25,7 @@ final class BackupsTest extends ApiTestCase
 
     public function testGet(): void
     {
-        (new Backups($this->client()))->get('atomic', '123', 'bkp-99');
+        (new Backups($this->client()))->get('atomic', '123', 'bkp-99'); // @phpstan-ignore method.deprecated (covers the deprecated method's path while it still ships; removed with it on the next major)
 
         $this->assertGet('site-backup-get/atomic/123/bkp-99');
     }

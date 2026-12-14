@@ -59,6 +59,7 @@ final class ApiClientDownloadTest extends TestCase
         // Drain so the request is actually issued.
         iterator_to_array($stream->chunks, false);
 
+        self::assertNotNull($captured, 'No request was issued.');
         self::assertSame('GET', $captured['method']);
         self::assertSame('https://atomic-api.wordpress.com/api/v1.0/site-backup-get/atomic/555123/bkp-99', $captured['url']);
         self::assertContains('auth: test-key', $captured['options']['headers']);
@@ -77,6 +78,7 @@ final class ApiClientDownloadTest extends TestCase
         // Without an explicit Accept-Encoding the transport auto-inflates it, so
         // we'd write 66MB of SQL while advertising 9.7MB. Dropping this header
         // silently corrupts every db download — hence the guard.
+        self::assertNotNull($captured, 'No request was issued.');
         self::assertContains('Accept-Encoding: gzip', $captured['options']['headers']);
     }
 

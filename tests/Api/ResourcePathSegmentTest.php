@@ -96,7 +96,7 @@ final class ResourcePathSegmentTest extends ApiTestCase
         // assertion below vacuously.
         self::assertNotNull($thrown, 'A dot segment was accepted; path() must refuse it.');
         self::assertInstanceOf(InvalidArgumentException::class, $thrown);
-        self::assertNotInstanceOf(ApiException::class, $thrown);
+        self::assertNotInstanceOf(ApiException::class, $thrown); // @phpstan-ignore staticMethod.alreadyNarrowedType (the named contract; static only while ApiException stays a RuntimeException)
     }
 
     /**
